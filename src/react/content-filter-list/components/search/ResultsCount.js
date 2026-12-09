@@ -10,24 +10,20 @@ function Element({content, titleRef}) {
 
 export default function ResultsCount({
   resultsTitleRef,
-  searching,
-  i18n,
-  count
+  resultText,
+  searchingText
 }) {
-  if (searching) {
+  if (searchingText) {
     return createElement(Element, {
-      content: `${i18n.search.searching}...`,
+      content: searchingText,
       titleRef: null,
     });
   }
 
-  count = parseInt(count, 10);
-  if (Number.isNaN(count)) {
-    return null;
+  if (resultText) {
+    return createElement(Element, {
+      content: resultText,
+      titleRef: resultsTitleRef,
+    });
   }
-
-  return createElement(Element, {
-    content: (count === 1) ? `${count} ${i18n.results.one}` : `${count} ${i18n.results.many}`,
-    titleRef: resultsTitleRef,
-  });
 }

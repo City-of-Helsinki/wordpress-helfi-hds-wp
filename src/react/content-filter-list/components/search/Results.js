@@ -1,8 +1,10 @@
 import { createElement } from 'react';
 import ResultsCount from './ResultsCount';
+import ResultsOutput from './ResultsOutput';
 import List from '../entry/List';
 
 export default function Results({
+  announceResults,
   resultsRef,
   resultsId,
   searching,
@@ -14,17 +16,34 @@ export default function Results({
   taxonomies,
   totalResults
 }) {
+  const formatResultsText = (count) => {
+    count = parseInt(count, 10);
+
+    if (Number.isNaN(count)) {
+      return null;
+    }
+
+    return (count === 1)
+      ? `${count} ${i18n.results.one}`
+      : `${count} ${i18n.results.many}`;
+  };
+
+  const resultText = formatResultsText(totalResults);
+
   return createElement('div', {
       id: resultsId,
       className: 'results',
-      'aria-live': 'polite',
       ref: resultsRef,
     },
+    createElement(ResultsOutput, {
+      announce: announceResults,
+      searching,
+      text: resultText,
+    }),
     createElement(ResultsCount, {
       resultsTitleRef,
-      searching,
-      i18n,
-      count: totalResults,
+      resultText,
+      searchingText: searching ? `${i18n.search.searching}...` : null,
     }),
     createElement(List, {
       firstTitleRef,

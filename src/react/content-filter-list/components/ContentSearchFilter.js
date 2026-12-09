@@ -23,6 +23,7 @@ export default function ContentSearchFilter({
   const firstTitleRef = useRef(null);
   const resultsTitleRef = useRef(null);
   const focusAfterSearch = useRef(null);
+  const [announceResults, setAnnounceResults] = useState(false);
 
   const { get } = useRestApi(rest);
   const { query: cachedQuery } = useCachedQuery(get);
@@ -75,6 +76,7 @@ export default function ContentSearchFilter({
 
     if (JSON.stringify(values) !== JSON.stringify(selected)) {
       focusAfterSearch.current = resultsTitleRef;
+      setAnnounceResults(true);
       setTags(taxonomy, selectedOptions);
       setFilter({ ...filters, [taxonomy]: values});
       setPaged(1);
@@ -83,6 +85,7 @@ export default function ContentSearchFilter({
 
   const handlePageChange = (event, index) => {
     focusAfterSearch.current = firstTitleRef;
+    setAnnounceResults(false);
     setPaged(index + 1);
     resultsRef.current?.scrollIntoView();
   };
@@ -95,6 +98,7 @@ export default function ContentSearchFilter({
 
   const handleClearTags = () => {
     focusAfterSearch.current = resultsTitleRef;
+    setAnnounceResults(true);
     clearTags();
     setFilter({});
     setPaged(1);
@@ -125,6 +129,7 @@ export default function ContentSearchFilter({
       searching
     }),
     createElement(Results, {
+      announceResults,
       resultsRef,
       resultsId,
       searching,
