@@ -1,30 +1,19 @@
-import { createElement, useEffect, useState } from 'react';
+import { createElement } from 'react';
 
 /**
- * Announces the result text to screen readers after a search,
- * when the search was triggered by a filter change.
+ * Announces the result text to screen readers after searches that ask for it.
+ * Each search adds a new text node, so the same text is announced again.
  */
 export default function ResultsOutput({
-  announce,
-  searching,
+  announceId,
   text
 }) {
-  const [announcement, setAnnouncement] = useState('');
-
-  useEffect(() => {
-    if (searching) {
-      // Empty while searching, so the same text is announced again afterwards.
-      setAnnouncement('');
-      return;
-    }
-
-    if (announce && text) {
-      setAnnouncement(text);
-    }
-  }, [searching]);
-
   return createElement('output', {
-    className: 'screen-reader-text',
-    'aria-live': 'polite',
-  }, announcement);
+      className: 'screen-reader-text',
+      'aria-live': 'polite',
+    },
+    (announceId && text)
+      ? createElement('span', {key: announceId}, text)
+      : null
+  );
 }

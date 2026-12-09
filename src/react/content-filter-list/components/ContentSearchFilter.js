@@ -22,8 +22,10 @@ export default function ContentSearchFilter({
 
   const firstTitleRef = useRef(null);
   const resultsTitleRef = useRef(null);
-  const focusAfterSearch = useRef(null);
-  const [announceResults, setAnnounceResults] = useState(false);
+  // What follows the next search: focus target and screen reader announcement.
+  const nextSearchFeedback = useRef({focus: null, announce: false});
+  const [completedSearch, setCompletedSearch] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   const { get } = useRestApi(rest);
   const { query: cachedQuery } = useCachedQuery(get);
@@ -54,38 +56,65 @@ export default function ContentSearchFilter({
   submit.current = () => {
     const request = ++latestRequest.current;
     const isLatest = () => request === latestRequest.current;
+    const feedback = nextSearchFeedback.current;
 
+    nextSearchFeedback.current = {focus: null, announce: false};
     setSearching(true);
 
     cachedQuery({...query, ...filters, paged})
       .then(({posts, pagination}) => {
         if (isLatest()) {
+          setFailed(false);
           setPosts(posts);
           setPagination(pagination);
         }
       })
-      .catch(error => console.error(error))
-      .finally(() => isLatest() && setSearching(false));
+      .catch(error => {
+        console.error(error);
+
+        // No stale results, the error is shown and announced instead.
+        if (isLatest()) {
+          setFailed(true);
+          setPosts([]);
+          setPagination({});
+        }
+      })
+      .finally(() => {
+        if (isLatest()) {
+          setSearching(false);
+          // New object each time, as cached results may change no other state.
+          setCompletedSearch({id: request, ...feedback});
+        }
+      });
   };
 
   const [handleSubmit] = useState(() => debounce(() => submit.current(), 200));
 
-  const handleChange = (taxonomy, selectedOptions) => {
+  const updateFilter = (taxonomy, selectedOptions) => {
     let selected = filters[taxonomy] || [];
     let values = selectedOptions.map(({value}) => value);
 
     if (JSON.stringify(values) !== JSON.stringify(selected)) {
-      focusAfterSearch.current = resultsTitleRef;
-      setAnnounceResults(true);
       setTags(taxonomy, selectedOptions);
       setFilter({ ...filters, [taxonomy]: values});
       setPaged(1);
     }
   };
 
+  // Focus stays in the select, the result count is announced.
+  const handleChange = (taxonomy, selectedOptions) => {
+    nextSearchFeedback.current = {focus: null, announce: true};
+    updateFilter(taxonomy, selectedOptions);
+  };
+
+  // The focused results title reads the count, no need to announce it too.
+  const handleFormSubmit = () => {
+    nextSearchFeedback.current = {focus: resultsTitleRef, announce: false};
+    handleSubmit();
+  };
+
   const handlePageChange = (event, index) => {
-    focusAfterSearch.current = firstTitleRef;
-    setAnnounceResults(false);
+    nextSearchFeedback.current = {focus: firstTitleRef, announce: false};
     setPaged(index + 1);
     resultsRef.current?.scrollIntoView();
   };
@@ -93,12 +122,12 @@ export default function ContentSearchFilter({
   const handleRemoveTag = (taxonomy, value) => {
     let selected = tags[taxonomy] || [];
 
-    handleChange(taxonomy, selected.filter(tag => tag.value !== value));
+    nextSearchFeedback.current = {focus: resultsTitleRef, announce: false};
+    updateFilter(taxonomy, selected.filter(tag => tag.value !== value));
   };
 
   const handleClearTags = () => {
-    focusAfterSearch.current = resultsTitleRef;
-    setAnnounceResults(true);
+    nextSearchFeedback.current = {focus: resultsTitleRef, announce: false};
     clearTags();
     setFilter({});
     setPaged(1);
@@ -106,15 +135,12 @@ export default function ContentSearchFilter({
 
   useEffect(() => handleSubmit(), [paged, filters]);
   useEffect(() => {
-    if (!searching && focusAfterSearch.current) {
-      focusAfterSearch.current.current?.focus();
-      focusAfterSearch.current = null;
-    }
-  }, [searching, posts]);
+    completedSearch?.focus?.current?.focus();
+  }, [completedSearch]);
 
   return createElement('div', {className: 'content-filter-list'},
     createElement(Form, {
-      handleSubmit,
+      handleSubmit: handleFormSubmit,
       handleChange,
       filters,
       i18n,
@@ -129,7 +155,8 @@ export default function ContentSearchFilter({
       searching
     }),
     createElement(Results, {
-      announceResults,
+      announceId: completedSearch?.announce ? completedSearch.id : null,
+      failed,
       resultsRef,
       resultsId,
       searching,

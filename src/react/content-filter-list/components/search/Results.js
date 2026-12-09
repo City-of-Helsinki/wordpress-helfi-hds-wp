@@ -4,7 +4,8 @@ import ResultsOutput from './ResultsOutput';
 import List from '../entry/List';
 
 export default function Results({
-  announceResults,
+  announceId,
+  failed,
   resultsRef,
   resultsId,
   searching,
@@ -28,7 +29,9 @@ export default function Results({
       : `${count} ${i18n.results.many}`;
   };
 
-  const resultText = formatResultsText(totalResults);
+  const resultText = failed
+    ? i18n.results.error
+    : formatResultsText(totalResults);
 
   return createElement('div', {
       id: resultsId,
@@ -36,8 +39,7 @@ export default function Results({
       ref: resultsRef,
     },
     createElement(ResultsOutput, {
-      announce: announceResults,
-      searching,
+      announceId,
       text: resultText,
     }),
     createElement(ResultsCount, {

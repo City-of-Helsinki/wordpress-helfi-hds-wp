@@ -96,6 +96,7 @@ final class Filter_Search_Controller
 				'results' => array(
 					'one' => _x( 'search result', 'results.one', 'hds-wp' ),
 					'many' => _x( 'search results', 'results.many', 'hds-wp' ),
+					'error' => _x( 'An error occurred while loading the content', 'results.error', 'hds-wp' ),
 				),
 			)
 		);
