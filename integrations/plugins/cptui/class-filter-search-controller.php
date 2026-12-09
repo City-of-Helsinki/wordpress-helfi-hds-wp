@@ -135,7 +135,7 @@ final class Filter_Search_Controller
 			return \rest_ensure_response(
 				new WP_Error(
 					'get_posts',
-					__( 'An error occurred while searching for posts.', 'accepta-shop' ),
+					__( 'An error occurred while searching for posts.', 'hds-wp' ),
 					array( 'status' => WP_Http::BAD_REQUEST )
 				)
 			);
