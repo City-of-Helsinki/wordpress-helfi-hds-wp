@@ -135,15 +135,8 @@ function enqueue_assets(): void {
 }
 
 function dequeue_assets(): void {
-	\wp_dequeue_style( 'sbi_styles' );
-
 	\wp_dequeue_style( 'contact-form-7' );
 	\wp_dequeue_script( 'contact-form-7' );
-
-	\wp_dequeue_style( 'ctf_styles' );
-
-	\wp_dequeue_style( 'cff' );
-	\wp_dequeue_script( 'cffscripts' );
 
 	\wp_dequeue_style( 'privatewebsite-wp-styles' );
 	\wp_dequeue_script( 'privatewebsite-wp-scripts' );
