@@ -26,7 +26,6 @@ export default function Form({
       placeholder: i18n.filter.all,
       taxonomies,
       filters,
-      searching,
       handleChange
     }),
     createElement(SubmitButton, {

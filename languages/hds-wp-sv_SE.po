@@ -805,6 +805,15 @@ msgstr ""
 msgid "Replaces date field with HDS DateInput."
 msgstr ""
 
+#: integrations/plugins/cptui/class-filter-search-controller.php:138
+msgid "An error occurred while searching for posts."
+msgstr "Ett fel inträffade vid sökningen av innehåll."
+
+#: integrations/plugins/cptui/class-filter-search-controller.php:99
+msgctxt "results.error"
+msgid "An error occurred while loading the content"
+msgstr "Ett fel inträffade när innehållet laddades"
+
 #: integrations/plugins/cptui/class-filter-search-controller.php:95
 msgctxt "results.many"
 msgid "search results"
