@@ -31,12 +31,6 @@ return array(
 		'gravityforms/form' => true,
 
 		'contact-form-7/contact-form-selector' => true,
-
-		'cff/cff-feed-block' => true, // facebook
-		'ctf/ctf-feed-block' => true, // twitter
-		'sbi/sbi-feed-block' => true, // instagram
-		'sb/sw-feed-block' => true, // social wall
-		'sby/sby-feed-block' => true, // youtube
 	),
 
 	'post_types' => array(
