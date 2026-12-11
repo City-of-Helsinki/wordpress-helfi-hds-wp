@@ -6,7 +6,6 @@ export default function Filters({
   placeholder,
   taxonomies,
   filters,
-  searching,
   handleChange
 }) {
   const formFilters = [];
@@ -15,10 +14,9 @@ export default function Filters({
     formFilters.push(
       createElement(Filter, {
         ...taxonomies[taxonomy],
-        taxonomy,
+        key: taxonomy,
         locale,
         placeholder,
-        searching,
         selected: filters[taxonomy] || [],
         handleChange: (selectedOptions) => handleChange(taxonomy, selectedOptions),
         filterThreshold: 15,
